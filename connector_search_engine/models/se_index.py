@@ -4,17 +4,6 @@
 
 from odoo import api, fields, models, _
 from odoo.addons.queue_job.job import job
-import logging
-_logger = logging.getLogger(__name__)
-try:
-    from unidecode import unidecode
-except ImportError:
-    _logger.debug('Cannot `import unidecode`.')
-
-
-def sanitize(name):
-    return unidecode(
-        name.replace(' ', '_').replace('.', '_').replace('-', '_').lower())
 
 
 class SeIndex(models.Model):
@@ -22,7 +11,18 @@ class SeIndex(models.Model):
     _name = 'se.index'
     _description = 'Se Index'
 
-    name = fields.Char(compute='_compute_name', store=True)
+    @api.model
+    def _get_model_domain(self):
+        models = self.env['ir.model'].search([('transient', '=', False)])
+        se_model_ids = []
+        for model in models:
+            if model.model == 'se.binding':
+                continue
+            if hasattr(self.env[model.model], '_se_model'):
+                se_model_ids.append(model.id)
+        return [('id', 'in', se_model_ids)]
+
+    name = fields.Char(required=True)
     backend_id = fields.Many2one(
         'se.backend',
         string='Backend',
@@ -34,7 +34,8 @@ class SeIndex(models.Model):
     model_id = fields.Many2one(
         'ir.model',
         string='Model',
-        required=True)
+        required=True,
+        domain=_get_model_domain)
     exporter_id = fields.Many2one(
         'ir.exports',
         string='Exporter')
@@ -47,18 +48,12 @@ class SeIndex(models.Model):
          'Lang and model of index must be uniq per backend.'),
     ]
 
-    def action_synchronize(self):
-        view = self.env.ref(
-            'connector_search_engine.se_index_synchronize_form_view')
-        return {
-            'name': _('Synchronize %s') % self.name,
-            'view_type': 'form',
-            'target': 'new',
-            'res_model': self._name,
-            'res_id': self.id,
-            'views': [(view.id, 'form')],
-            'type': 'ir.actions.act_window',
-            }
+    @api.onchange('model_id')
+    def onchange_model_id(self):
+        self.exporter_id = False
+        if self.model_id:
+            domain = [('resource', '=', self.model_id.model)]
+            return {'domain': {'exporter_id': domain}}
 
     @api.model
     def recompute_all_index(self, domain=None):
@@ -75,15 +70,6 @@ class SeIndex(models.Model):
             for bindings in binding_obj.search([('index_id', '=', record.id)]):
                 bindings._jobify_recompute_json(force_export=force_export)
         return True
-
-    @api.depends('lang_id', 'model_id', 'backend_id.name')
-    def _compute_name(self):
-        for rec in self:
-            if rec.lang_id and rec.model_id and rec.backend_id.name:
-                rec.name = '%s_%s_%s' % (
-                    sanitize(rec.backend_id.name),
-                    sanitize(rec.model_id.name or ''),
-                    rec.lang_id.code)
 
     def force_batch_export(self):
         self.ensure_one()
