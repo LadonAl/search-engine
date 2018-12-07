@@ -4,17 +4,6 @@
 
 from odoo import api, fields, models, _
 from odoo.addons.queue_job.job import job
-import logging
-_logger = logging.getLogger(__name__)
-try:
-    from unidecode import unidecode
-except ImportError:
-    _logger.debug('Cannot `import unidecode`.')
-
-
-def sanitize(name):
-    return unidecode(
-        name.replace(' ', '_').replace('.', '_').replace('-', '_').lower())
 
 
 class SeIndex(models.Model):
@@ -22,7 +11,7 @@ class SeIndex(models.Model):
     _name = 'se.index'
     _description = 'Se Index'
 
-    name = fields.Char(compute='_compute_name')
+    name = fields.Char(required=True)
     backend_id = fields.Many2one(
         'se.backend',
         string='Backend',
@@ -47,19 +36,6 @@ class SeIndex(models.Model):
          'Lang and model of index must be uniq per backend.'),
     ]
 
-    def action_synchronize(self):
-        view = self.env.ref(
-            'connector_search_engine.se_index_synchronize_form_view')
-        return {
-            'name': _('Synchronize %s') % self.name,
-            'view_type': 'form',
-            'target': 'new',
-            'res_model': self._name,
-            'res_id': self.id,
-            'views': [(view.id, 'form')],
-            'type': 'ir.actions.act_window',
-            }
-
     @api.model
     def recompute_all_index(self, domain=None):
         if domain is None:
@@ -75,15 +51,6 @@ class SeIndex(models.Model):
             for bindings in binding_obj.search([('index_id', '=', record.id)]):
                 bindings._jobify_recompute_json(force_export=force_export)
         return True
-
-    @api.depends('lang_id', 'model_id', 'backend_id.name')
-    def _compute_name(self):
-        for rec in self:
-            if rec.lang_id and rec.model_id and rec.backend_id.name:
-                rec.name = '%s_%s_%s' % (
-                    sanitize(rec.backend_id.name),
-                    sanitize(rec.model_id.name or ''),
-                    rec.lang_id.code)
 
     def force_batch_export(self):
         self.ensure_one()
