@@ -10,13 +10,6 @@ class SeBackend(models.Model):
     _description = 'Se Backend'
     _inherit = 'connector.backend'
 
-    # We can't leave this field required in database, because of strange
-    # behaviors with name field defined already on connector.backend, which is
-    # inherited by both se.backend and se.backend.spec.abstract.
-    # In next version, the field is removed from connector.backend, so we
-    # should probably just define the field here, with a required=True and
-    # remove the related field defined on specific backend which will
-    # be useless because it will be takend from se.backend...
     name = fields.Char(required=False)
     specific_model = fields.Selection(
         string='Type',
@@ -47,7 +40,10 @@ class SeBackend(models.Model):
             # field), no more se.backend will be available (because the
             # selection field still filled with the previous model and Odoo
             # try to load the model).
-            if model in s.env and s.env[model]._table_exist():
+            # TODO v12: rely on `se.backend.` to retrieve models
+            # and fix this table check.
+            # if model in s.env and s.env[model]._table_exist():
+            if model in s.env:
                 records = s.env[model].search([])
                 for record in records:
                     vals.append((model, record.id))
@@ -57,7 +53,7 @@ class SeBackend(models.Model):
     def register_spec_backend(self, specific_backend_model):
         """
         This function must be called by specific backend from the
-        _register_hook method to register it into the allowed specific models
+        _requister_hoock method to register it into the allowed specific models
         :param self:
         :param specific_backend_model:
         """
