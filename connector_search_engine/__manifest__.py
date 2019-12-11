@@ -4,7 +4,7 @@
 
 {
     "name": "Connector Search Engine",
-    "version": "12.0.3.1.0",
+    "version": "13.0.1.0.1",
     "author": "Akretion,"
     "ACSONE SA/NV,"
     "Camptocamp,"
@@ -12,7 +12,7 @@
     "website": "https://github.com/OCA/search-engine",
     "license": "AGPL-3",
     "category": "Generic Modules",
-    "depends": ["connector", "base_jsonify", "server_environment"],
+    "depends": ["connector", "base_jsonify", "base_sparse_field"],
     "external_dependencies": {"python": ["unidecode"]},
     "data": [
         "security/connector_search_engine_security.xml",
