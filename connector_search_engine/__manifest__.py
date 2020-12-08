@@ -12,7 +12,7 @@
     "website": "https://github.com/OCA/search-engine",
     "license": "AGPL-3",
     "category": "Generic Modules",
-    "depends": ["connector", "base_jsonify", "base_sparse_field"],
+    "depends": ["connector", "base_jsonify", "server_environment"],
     "external_dependencies": {"python": ["unidecode"]},
     "data": [
         "security/connector_search_engine_security.xml",
@@ -22,6 +22,8 @@
         "views/se_menu.xml",
         "views/se_index_config.xml",
         "data/ir_cron.xml",
+        "data/queue_job_channel_data.xml",
+        "data/queue_job_function_data.xml",
     ],
     "installable": False,
 }
