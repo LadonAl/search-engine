@@ -4,7 +4,7 @@
 
 {
     "name": "Connector Search Engine",
-    "version": "14.0.2.2.0",
+    "version": "14.0.2.3.0",
     "author": "Akretion,"
     "ACSONE SA/NV,"
     "Camptocamp,"
@@ -19,8 +19,9 @@
         "security/se_index_config.xml",
         "security/ir.model.access.csv",
         "views/se_backend.xml",
-        "views/se_menu.xml",
+        "views/se_index.xml",
         "views/se_index_config.xml",
+        "views/se_menu.xml",
         "data/ir_cron.xml",
         "data/queue_job_channel_data.xml",
         "data/queue_job_function_data.xml",
