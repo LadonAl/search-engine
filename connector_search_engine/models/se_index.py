@@ -111,13 +111,10 @@ class SeIndex(models.Model):
         ]
         return [("model", "in", se_model_names)]
 
-    _sql_constraints = [
-        (
-            "name_uniq",
-            "unique(backend_id, name)",
-            "The index name must be unique per backend.",
-        )
-    ]
+    _name_uniq = models.Constraint(
+        "unique(backend_id, name)",
+        "The index name must be unique per backend.",
+    )
 
     def write(self, vals):
         res = super().write(vals)
@@ -212,8 +209,8 @@ class SeIndex(models.Model):
 
     def _jobify_batch_sync(self, force_export: bool = False) -> None:
         self.ensure_one()
-        description = (
-            self.env._("Prepare a batch synchronization of index '%s'") % self.name
+        description = self.env._(
+            "Prepare a batch synchronization of index '%s'", self.name
         )
         self.with_delay(
             description=description, identity_key=identity_exact
@@ -221,7 +218,7 @@ class SeIndex(models.Model):
 
     def _jobify_batch_recompute(self, force_export: bool = False) -> None:
         self.ensure_one()
-        description = self.env._("Prepare a batch recompute of index '%s'") % self.name
+        description = self.env._("Prepare a batch recompute of index '%s'", self.name)
         self.with_delay(
             description=description, identity_key=identity_exact
         ).batch_recompute(force_export)
@@ -268,12 +265,11 @@ class SeIndex(models.Model):
         for batch in bindings._batch(self.batch_recomputing_size):
             description = self.env._(
                 "Recompute %(processing_count)d records of %(total_count)d "
-                "for index '%(index_name)s'"
-            ) % {
-                "processing_count": len(batch),
-                "total_count": bindings_count,
-                "index_name": self.name,
-            }
+                "for index '%(index_name)s'",
+                processing_count=len(batch),
+                total_count=bindings_count,
+                index_name=self.name,
+            )
             batch.write({"state": "recomputing"})
             batch.with_delay(description=description).recompute_json()
 
@@ -293,8 +289,7 @@ class SeIndex(models.Model):
         for batch in bindings._batch(self.batch_exporting_size):
             description = self.env._(
                 "Export %(processing_count)d records of %(total_count)d "
-                "for index '%(index_name)s'"
-            ) % dict(
+                "for index '%(index_name)s'",
                 processing_count=len(batch),
                 total_count=bindings_count,
                 index_name=self.name,
@@ -319,7 +314,6 @@ class SeIndex(models.Model):
             description = self.env._(
                 "Delete %(processing_count)d obsolete records of %(total_count)d "
                 "for index '%(index_name)s'",
-            ) % dict(
                 processing_count=len(batch),
                 total_count=bindings_count,
                 index_name=self.name,
@@ -347,7 +341,7 @@ class SeIndex(models.Model):
 
     @api.model
     def export_all_settings(self) -> None:
-        for rec in self.search([]):
+        for rec in self.search([]):  # pylint: disable=no-search-all
             rec.export_settings()
 
     def export_settings(self) -> None:

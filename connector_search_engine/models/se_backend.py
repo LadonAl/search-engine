@@ -70,7 +70,7 @@ class SeBackend(models.Model):
             return adapter(self, index)
         else:
             raise UserError(
-                self.env._("Adapter is missing for type %s") % self.backend_type
+                self.env._("Adapter is missing for type %s", self.backend_type)
             )
 
     def action_test_connection(self):

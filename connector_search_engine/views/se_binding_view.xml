@@ -77,7 +77,7 @@
                 <field name="index_id" />
                 <field name="state" />
                 <field name="res_model" />
-                <group expand="0" string="Group By...">
+                <group>
                     <filter
                         string="Backend"
                         name="groupby_backend"

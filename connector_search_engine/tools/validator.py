@@ -30,4 +30,7 @@ class DefaultJsonValidator(JsonValidator):
 
     def validate(self, data) -> None:
         if not data.get("id"):
-            raise ValidationError(_lt("The key 'id' is missing in the data"))
+            # no environment here: this is not a model
+            raise ValidationError(
+                _lt("The key 'id' is missing in the data")  # pylint: disable=prefer-env-translation
+            )
