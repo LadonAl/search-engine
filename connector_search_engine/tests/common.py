@@ -6,24 +6,54 @@ import logging
 from time import sleep
 from urllib import parse as urlparse
 
-from odoo_test_helper import FakeModelLoader
 from vcr_unittest import VCRMixin
 
 from odoo import tools
-from odoo.modules.module import get_resource_path
+from odoo.orm.model_classes import add_to_registry
+from odoo.orm.models import MetaModel
 from odoo.tests.common import TransactionCase
 
 
 def load_xml(env, module, filepath):
-    tools.convert_file(
-        env.cr,
-        module,
-        get_resource_path(module, filepath),
-        {},
-        mode="init",
-        noupdate=False,
-        kind="test",
-    )
+    tools.convert_file(env, module, filepath, {}, mode="init", noupdate=False)
+
+
+def load_fake_models(test, *model_defs):
+    """Load model definitions of the tests in the registry until ``test`` ends.
+
+    The definitions can add models or extend existing ones.
+    """
+    registry = test.env.registry
+    names = [model_def._name for model_def in model_defs]
+    snapshot = {
+        name: (registry[name]._base_classes__, dict(registry[name]._inherit_module))
+        for name in names
+        if name in registry
+    }
+
+    def restore():
+        for name in set(names) & set(registry):
+            if name not in snapshot:
+                del registry[name]
+                continue
+            model_cls = registry[name]
+            bases, inherit_module = snapshot[name]
+            for parent in model_cls._inherit_module.keys() - inherit_module.keys():
+                registry[parent]._inherit_children.discard(name)
+            model_cls._base_classes__ = bases
+            model_cls._inherit_module = inherit_module
+        registry._setup_models__(test.env.cr, list(snapshot))
+
+    test.addCleanup(restore)
+    for model_def in model_defs:
+        # importing a definition registers it for its module: take it out, or
+        # it would be loaded again with the next registry
+        definitions = MetaModel._module_to_models__[model_def._module]
+        if model_def in definitions:
+            definitions.remove(model_def)
+        add_to_registry(registry, model_def)
+    registry._setup_models__(test.env.cr, names)
+    registry.init_models(test.env.cr, names, {"models_to_check": True})
 
 
 class TestSeBackendCaseBase(TransactionCase):
@@ -66,8 +96,6 @@ class TestBindingIndexBase(TestSeBackendCaseBase):
     def setUp(self):
         super().setUp()
         # Load fake models ->/
-        self.loader = FakeModelLoader(self.env, self.__module__)
-        self.loader.backup_registry()
         from .models import (
             FakeSeAdapter,
             FakeSerializer,
@@ -77,16 +105,12 @@ class TestBindingIndexBase(TestSeBackendCaseBase):
             SeIndex,
         )
 
-        self.loader.update_registry((ResPartner, ResUsers, SeBackend, SeIndex))
+        load_fake_models(self, ResPartner, ResUsers, SeBackend, SeIndex)
         self.binding_model = self.env["se.binding"]
         self.se_index_model = self.env["se.index"]
 
         self.se_adapter = FakeSeAdapter
         self.model_serializer = FakeSerializer
-
-    def tearDown(self):
-        self.loader.restore_registry()
-        super().tearDown()
 
     def _prepare_index_values(self, backend=None):
         backend = backend or self.backend

@@ -84,13 +84,10 @@ class SeBinding(models.Model):
         readonly=True,
     )
 
-    _sql_constraints = [
-        (
-            "item_uniq_per_index",
-            "unique(res_id, res_model, index_id)",
-            "A record can only be bind one time per index !",
-        ),
-    ]
+    _item_uniq_per_index = models.Constraint(
+        "unique(res_id, res_model, index_id)",
+        "A record can only be bind one time per index !",
+    )
 
     @api.constrains("res_model", "index_id")
     def _check_model(self):
@@ -242,8 +239,8 @@ class SeBinding(models.Model):
     def recompute_from_owner(self):
         bindings = self.search(
             [
-                ("res_model", "=", self._context["active_model"]),
-                ("res_id", "in", self._context["active_ids"]),
+                ("res_model", "=", self.env.context["active_model"]),
+                ("res_id", "in", self.env.context["active_ids"]),
             ]
         )
         bindings.jobify_recompute_json()
