@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Copyright 2023 ACSONE SA/NV
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
-    <record model="ir.ui.view" id="se_index_form_view">
+    <record id="se_index_form_view" model="ir.ui.view">
         <field name="name">se.index.form</field>
         <field name="model">se.index</field>
         <field name="inherit_id" ref="connector_search_engine.se_index_form_view" />
