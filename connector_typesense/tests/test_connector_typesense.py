@@ -2,6 +2,7 @@
 # @author Sébastien BEAU <sebastien.beau@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import warnings
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 
@@ -10,6 +11,8 @@ from odoo.addons.connector_search_engine.tests.common import (
     TestBindingIndexBase,
     load_xml,
 )
+
+from ..tools.adapter import TypesenseAdapter
 
 # NOTE: if you need to refresh tests, you can fire up an Typesense instance
 # using `docker-compose.typesense.example.yml` in this same folder.
@@ -68,3 +71,22 @@ class TestConnectorTypesense(CommonTestAdapter, LoadDemoBackend, TestBindingInde
     def test_index_adapter_reindex(self):
         with self.assertRaisesRegex(UserError, "not needed"):
             self.adapter.reindex()
+
+
+class TestTypesenseIndexErrors(LoadDemoBackend, TestBindingIndexBase):
+    """The client is mocked: no request is sent to a Typesense server."""
+
+    def test_index_reports_number_of_failed_records(self):
+        backend = self.env.ref("connector_typesense.backend_1")
+        se_index = self.se_index_model.create(self._prepare_index_values(backend))
+        results = [
+            {"success": True},
+            {"success": False, "error": "bad record", "document": "{}"},
+            {"success": True},
+        ]
+        records = [{"id": 1}, {"id": 2}, {"id": 3}]
+        with patch.object(TypesenseAdapter, "_get_ts_client") as get_client:
+            documents = get_client.return_value.collections.__getitem__.return_value
+            documents.documents.import_.return_value = results
+            with self.assertRaisesRegex(UserError, r"nbr errors: 1, total: 3"):
+                se_index.se_adapter.index(records)
