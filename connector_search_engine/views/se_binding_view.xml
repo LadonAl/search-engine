@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8' ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="se_binding_view_tree" model="ir.ui.view">
         <field name="model">se.binding</field>
@@ -107,7 +107,7 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="se_binding_action">
+    <record id="se_binding_action" model="ir.actions.act_window">
         <field name="name">Binding</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">se.binding</field>

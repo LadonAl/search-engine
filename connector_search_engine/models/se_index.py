@@ -19,7 +19,7 @@ class SeIndex(models.Model):
     _name = "se.index"
     _description = "Se Index"
 
-    __slots__ = ("_se_adapter", "_model_serializer", "_json_validator")
+    __slots__ = ("_json_validator", "_model_serializer", "_se_adapter")
 
     name = fields.Char(compute="_compute_name", store=True)
     custom_tech_name = fields.Char(
