@@ -106,6 +106,110 @@ class TestBindingIndex(TestBindingIndexBaseFake):
         self.partner.active = True
         self.assertEqual(self.partner_binding.state, "to_recompute")
 
+    def test_unlink_record_then_batch_sync(self):
+        partner_id = self.partner.id
+        self.partner.unlink()
+        with self.se_adapter.mocked_calls() as calls:
+            self.se_index.batch_sync()
+            # the adapter must be asked to delete the id of the removed record
+            self.assert_index_called(calls, "delete", [partner_id])
+        self.assertFalse(self.partner_binding.exists())
+
+    def test_unlink_several_records(self):
+        partners = self.env["res.partner"].create([{"name": "Foo"}, {"name": "Bar"}])
+        bindings = partners._add_to_index(self.se_index)
+        partner_ids = partners.ids
+        partners.unlink()
+        self.assertEqual(bindings.mapped("state"), ["to_delete", "to_delete"])
+        with self.se_adapter.mocked_calls() as calls:
+            self.se_index.batch_sync()
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0]["method"], "delete")
+            self.assertCountEqual(calls[0]["args"], partner_ids)
+        self.assertFalse(bindings.exists())
+
+    def test_unlink_records_one_after_the_other(self):
+        partners = self.env["res.partner"].create([{"name": "Foo"}, {"name": "Bar"}])
+        bindings = partners._add_to_index(self.se_index)
+        partner_ids = partners.ids
+        partners[0].unlink()
+        partners[1].unlink()
+        self.assertEqual(bindings.mapped("state"), ["to_delete", "to_delete"])
+        with self.se_adapter.mocked_calls() as calls:
+            self.se_index.batch_sync()
+            self.assertEqual(len(calls), 1)
+            self.assertCountEqual(calls[0]["args"], partner_ids)
+
+    def test_archive_record_then_batch_sync(self):
+        self.partner.active = False
+        self.assertEqual(self.partner_binding.record_id, self.partner)
+        with self.se_adapter.mocked_calls() as calls:
+            self.se_index.batch_sync()
+            self.assert_index_called(calls, "delete", [self.partner.id])
+        self.assertFalse(self.partner_binding.exists())
+
+    def test_binding_of_deleted_record_can_be_displayed(self):
+        partner_id = self.partner.id
+        self.partner.unlink()
+        binding = self.partner_binding
+        binding.invalidate_recordset()
+        self.assertFalse(binding.record_id)
+        self.assertFalse(binding.record)
+        self.assertEqual(binding.res_id, partner_id)
+        # what the list and the form views of the binding ask for
+        [values] = binding.web_read(
+            {
+                "res_model": {},
+                "res_id": {},
+                "record_id": {"fields": {"display_name": {}}},
+                "state": {},
+                "data_display": {},
+            }
+        )
+        self.assertFalse(values["record_id"])
+        self.assertEqual(values["res_id"], partner_id)
+        self.assertEqual(values["state"], "to_delete")
+
+    def test_recompute_does_not_cancel_deletion(self):
+        for state in ("to_delete", "deleting"):
+            self.partner_binding.state = state
+            with trap_jobs() as trap:
+                self.partner_binding.jobify_recompute_json()
+                trap.assert_jobs_count(0)
+            self.assertEqual(self.partner_binding.state, state)
+
+    def test_recompute_all_bindings_does_not_cancel_deletion(self):
+        self.partner_binding.state = "to_delete"
+        with trap_jobs() as trap:
+            self.se_index.recompute_all_binding()
+            trap.assert_jobs_count(0)
+        self.assertEqual(self.partner_binding.state, "to_delete")
+
+    def test_recompute_only_bindings_not_to_delete(self):
+        other = self.env["res.partner"].create({"name": "Foo"})
+        other_binding = other._add_to_index(self.se_index)
+        self.partner_binding.state = "to_delete"
+        with trap_jobs() as trap:
+            (self.partner_binding | other_binding).jobify_recompute_json()
+            trap.assert_jobs_count(1)
+            trap.assert_enqueued_job(
+                other_binding.recompute_json,
+                args=(),
+                kwargs={"force_export": False},
+            )
+        self.assertEqual(self.partner_binding.state, "to_delete")
+
+    def test_recompute_from_owner_of_deleted_record(self):
+        partner_id = self.partner.id
+        self.partner.unlink()
+        binding = self.partner_binding.with_context(
+            active_model="res.partner", active_ids=[partner_id]
+        )
+        with trap_jobs() as trap:
+            binding.recompute_from_owner()
+            trap.assert_jobs_count(0)
+        self.assertEqual(self.partner_binding.state, "to_delete")
+
     def test_recompute_one_record(self):
         self.partner_binding.recompute_json()
         self.assertEqual(self.partner_binding.state, "to_export")
