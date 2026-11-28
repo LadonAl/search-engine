@@ -28,13 +28,10 @@ class SeIndex(models.Model):
         "backend index name prefix and language if given. "
         "If no custom name is provided, model's normalized name will be used."
     )
-    backend_id = fields.Many2one(
-        "se.backend", string="Backend", required=True, ondelete="cascade"
-    )
-    lang_id = fields.Many2one("res.lang", string="Lang", required=False)
+    backend_id = fields.Many2one("se.backend", required=True, ondelete="cascade")
+    lang_id = fields.Many2one("res.lang", required=False)
     model_id = fields.Many2one(
         "ir.model",
-        string="Model",
         required=True,
         domain=lambda self: self._model_id_domain(),
         ondelete="cascade",
@@ -48,10 +45,9 @@ class SeIndex(models.Model):
     )
     config_id = fields.Many2one(
         comodel_name="se.index.config",
-        string="Config",
         help="Index configuration record",
     )
-    binding_ids = fields.One2many("se.binding", "index_id", "Binding")
+    binding_ids = fields.One2many("se.binding", "index_id")
     color = fields.Integer(string="Color Index", compute="_compute_count_binding")
     count_done = fields.Integer(compute="_compute_count_binding")
     count_pending = fields.Integer(compute="_compute_count_binding")

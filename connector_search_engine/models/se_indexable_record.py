@@ -19,23 +19,24 @@ SMART_BUTTON = """
 <button
     class="oe_stat_button"
     name="open_se_binding"
-    icon="fa-list-ul"
+    icon="format_list_bulleted"
     type="object"
     invisible="count_se_binding_total == 0"
 >
     <div class="o_field_widget o_stat_info">
         <span class="o_stat_value">
             <i invisible="count_se_binding_pending > 0 or count_se_binding_error > 0"
-                class="fa fa-thumbs-o-up text-success o_column_title"
+                class="oi text-success o_column_title" data-icon="thumb_up"
                 aria-hidden="true"> :
                 <field name="count_se_binding_done"/>
             </i>
             <i invisible="count_se_binding_pending == 0 or count_se_binding_error > 0"
-                class="fa fa-spinner text-warning" aria-hidden="true"> :
+                class="oi text-warning" data-icon="progress_activity"
+                aria-hidden="true"> :
                 <field name="count_se_binding_pending"/>
             </i>
             <i invisible="count_se_binding_error == 0"
-                class="fa fa-exclamation-triangle text-danger" aria-hidden="true"> :
+                class="oi text-danger" data-icon="warning" aria-hidden="true"> :
                 <field name="count_se_binding_error"/>
             </i>
         </span>

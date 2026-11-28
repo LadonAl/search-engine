@@ -12,21 +12,21 @@
                         name="recompute_and_export_all_binding"
                         type="object"
                         string="Recompute and Export all bindings"
-                        icon="fa-gears"
+                        icon="settings_applications"
                         help="Force to recompute all bindings of the index and reexport all of them, even if there is no change"
                     />
                     <button
                         name="force_batch_sync"
                         type="object"
                         string="Export all bindings"
-                        icon="fa-upload"
+                        icon="upload"
                         help="Force the export of all bindings"
                     />
                     <button
                         name="export_settings"
                         type="object"
                         string="Export settings"
-                        icon="fa-upload"
+                        icon="upload"
                         help="Export settings"
                         groups="connector_search_engine.group_connector_search_engine_manager"
                     />
@@ -34,7 +34,7 @@
                         name="clear_index"
                         type="object"
                         string="Clear index"
-                        icon="fa-times"
+                        icon="close"
                         help="Clear the index in the search engine"
                         groups="connector_search_engine.group_connector_search_engine_manager"
                     />
@@ -42,7 +42,7 @@
                         name="reindex"
                         type="object"
                         string="Reindex"
-                        icon="fa-refresh"
+                        icon="refresh"
                         help="Reindex records according to the current config"
                         groups="connector_search_engine.group_connector_search_engine_manager"
                     />
@@ -53,7 +53,7 @@
                             name="action_open_bindings"
                             type="object"
                             class="oe_stat_button"
-                            icon="fa-list-ul"
+                            icon="format_list_bulleted"
                             context="{'search_default_groupby_state': 1}"
                         >
                             <div class="o_stat_info">
@@ -184,14 +184,14 @@
                                             aria-label="Dropdown menu"
                                             title="Dropdown menu"
                                         >
-                                            <span class="fa fa-ellipsis-v" />
+                                            <span class="oi" data-icon="more_vert" />
                                         </a>
                                         <div class="dropdown-menu" role="menu">
                                             <a
                                                 t-if="widget.editable"
                                                 class="dropdown-item"
                                                 type="edit"
-                                                icon="fa-pencil-square-o"
+                                                icon="edit_square"
                                             >Configuration
                                             </a>
                                             <a
@@ -199,7 +199,7 @@
                                                 role="menuitem"
                                                 class="dropdown-item"
                                                 help="Force to recompute all bindings of the index and reexport all of them, even if there is no change"
-                                                icon="fa-gears"
+                                                icon="settings_applications"
                                                 type="object"
                                             >Recompute and export all bindings</a>
                                             <a
@@ -207,7 +207,7 @@
                                                 role="menuitem"
                                                 class="dropdown-item"
                                                 help="Force the export of all bindings"
-                                                icon="fa-upload"
+                                                icon="upload"
                                                 type="object"
                                             >Export all bindings</a>
                                             <a
@@ -215,7 +215,7 @@
                                                 role="menuitem"
                                                 class="dropdown-item"
                                                 help="Update or initialize index settings"
-                                                icon="fa-upload"
+                                                icon="upload"
                                                 type="object"
                                             >Export settings</a>
                                             <a
@@ -223,7 +223,7 @@
                                                 role="menuitem"
                                                 class="dropdown-item"
                                                 help="Clear the index in the search engine"
-                                                icon="fa-times"
+                                                icon="close"
                                                 type="object"
                                                 groups="connector_search_engine.group_connector_search_engine_manager"
                                             >Clear index</a>
@@ -232,7 +232,7 @@
                                                 role="menuitem"
                                                 class="dropdown-item"
                                                 help="Reindex records according to the current config"
-                                                icon="fa-refresh"
+                                                icon="refresh"
                                                 type="object"
                                                 groups="connector_search_engine.group_connector_search_engine_manager"
                                             >Reindex</a>
@@ -242,19 +242,22 @@
                                 <div class="o_kanban_record_body">
                                     <div>
                                         <i
-                                            class="fa fa-thumbs-o-up text-success o_column_title"
+                                            class="oi text-success o_column_title"
+                                            data-icon="thumb_up"
                                             aria-hidden="true"
                                         > : <field name="count_done" /></i>
                                     </div>
                                     <div t-if="record.count_pending.raw_value">
                                         <i
-                                            class="fa fa-spinner text-warning"
+                                            class="oi text-warning"
+                                            data-icon="progress_activity"
                                             aria-hidden="true"
                                         > : <field name="count_pending" /></i>
                                     </div>
                                     <div t-if="record.count_error.raw_value">
                                         <i
-                                            class="fa fa-exclamation-triangle text-danger"
+                                            class="oi text-danger"
+                                            data-icon="warning"
                                             aria-hidden="true"
                                         > : <field name="count_error" /></i>
                                     </div>

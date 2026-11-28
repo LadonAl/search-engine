@@ -4,7 +4,7 @@
 
 {
     "name": "Connector Search Engine",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "author": "Akretion,ACSONE SA/NV,Camptocamp,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/search-engine",
     "license": "AGPL-3",
@@ -14,8 +14,7 @@
     "data": [
         "wizards/se_binding_state_updater.xml",
         "security/connector_search_engine_security.xml",
-        "security/se_index_config.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/se_backend.xml",
         "views/se_index.xml",
         "views/se_binding_view.xml",

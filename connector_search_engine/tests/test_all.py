@@ -233,9 +233,9 @@ class TestBindingIndex(TestBindingIndexBaseFake):
                 self.se_index.batch_recompute,
                 args=(False,),
                 kwargs={},
-                properties=dict(
-                    identity_key=identity_exact,
-                ),
+                properties={
+                    "identity_key": identity_exact,
+                },
             )
             trap.assert_enqueued_job(
                 self.partner_binding.recompute_json,
@@ -256,9 +256,9 @@ class TestBindingIndex(TestBindingIndexBaseFake):
                 self.se_index.batch_sync,
                 args=(False,),
                 kwargs={},
-                properties=dict(
-                    identity_key=identity_exact,
-                ),
+                properties={
+                    "identity_key": identity_exact,
+                },
             )
             trap.assert_enqueued_job(
                 self.partner_binding.export_record,
@@ -284,9 +284,9 @@ class TestBindingIndex(TestBindingIndexBaseFake):
                 self.se_index.batch_sync,
                 args=(False,),
                 kwargs={},
-                properties=dict(
-                    identity_key=identity_exact,
-                ),
+                properties={
+                    "identity_key": identity_exact,
+                },
             )
             trap.assert_enqueued_job(
                 self.partner_binding.delete_record,

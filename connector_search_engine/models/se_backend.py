@@ -2,6 +2,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 
+from unidecode import unidecode
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -11,10 +13,10 @@ from ..tools.adapter import SearchEngineAdapter
 class SeBackend(models.Model):
     _name = "se.backend"
     _description = "Se Backend"
-    _inherit = [
+    _inherit = (
         "server.env.techname.mixin",
         "server.env.mixin",
-    ]
+    )
 
     name = fields.Char(required=True)
     index_prefix_name = fields.Char(
@@ -58,6 +60,10 @@ class SeBackend(models.Model):
         if not vals.get("index_prefix_name") and vals.get("tech_name"):
             vals["index_prefix_name"] = vals["tech_name"]
         return res
+
+    def _normalize_tech_name(self, name):
+        # since 20.0 core's slugify keeps accented letters, index names stay ASCII
+        return super()._normalize_tech_name(unidecode(name))
 
     def _get_adapter_class(self) -> type[SearchEngineAdapter]:
         """Return the adapter class for this backend"""

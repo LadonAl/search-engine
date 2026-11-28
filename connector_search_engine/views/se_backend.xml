@@ -11,7 +11,7 @@
                         name="action_test_connection"
                         type="object"
                         string="Test Connection"
-                        icon="fa-television"
+                        icon="tv"
                     />
                 </header>
                 <sheet>
@@ -20,7 +20,7 @@
                             name="action_open_bindings"
                             type="object"
                             class="oe_stat_button"
-                            icon="fa-list-ul"
+                            icon="format_list_bulleted"
                             context="{'search_default_groupby_model': 1}"
                         >
                             <div class="o_stat_info">

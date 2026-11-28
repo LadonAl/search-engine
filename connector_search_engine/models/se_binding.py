@@ -12,7 +12,7 @@ from typing import Any
 from psycopg2.errors import Error
 from typing_extensions import Self
 
-from odoo import api, fields, models, tools
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.queue_job.job import identity_exact
@@ -41,7 +41,6 @@ class SeBinding(models.Model):
     )
     index_id = fields.Many2one(
         "se.index",
-        string="Index",
         required=True,
         # TODO: shall we use 'restrict' here to preserve existing data?
         ondelete="cascade",
@@ -100,7 +99,7 @@ class SeBinding(models.Model):
                     self.env._("Binding model must be equal to the index model")
                 )
 
-    @tools.ormcache()
+    @api.ormcache()
     @api.model
     def _get_indexable_model_selection(self):
         return [
@@ -193,9 +192,9 @@ class SeBinding(models.Model):
                 with self.env.cr.savepoint():
                     record.data = index.model_serializer.serialize(record.record)
                     record.date_recomputed = fields.Datetime.now()
-            except Error as pg_error:
+            except Error:
                 # PG error could make the cursor unusable
-                raise pg_error
+                raise
             except Exception as e:
                 record.state = "recompute_error"
                 stack = traceback.format_exc()
@@ -222,7 +221,7 @@ class SeBinding(models.Model):
                 record.error = ""
 
     def export_record(self) -> str:
-        for _backend, bindings in self.partition("backend_id").items():
+        for bindings in self.partition("backend_id").values():
             adapter = bindings[0].index_id.se_adapter
             adapter.index([record.get_export_data() for record in bindings])
         self.state = "done"
@@ -230,7 +229,7 @@ class SeBinding(models.Model):
 
     def delete_record(self) -> str:
         record_ids = self.mapped("res_id")
-        for _backend, bindings in self.partition("backend_id").items():
+        for bindings in self.partition("backend_id").values():
             adapter = bindings[0].index_id.se_adapter
             adapter.delete(bindings.mapped("res_id"))
         self.unlink()
@@ -272,7 +271,7 @@ class SeBinding(models.Model):
         bindings.
         """
         ids_by_model = defaultdict(list)
-        for binding in self:
+        for binding in self.filtered("res_id"):
             ids_by_model[binding.res_model].append(binding.res_id)
         for model, ids in ids_by_model.items():
             self.env[model].browse(ids).invalidate_recordset(["se_binding_ids"])

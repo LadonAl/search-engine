@@ -2,14 +2,14 @@
 # @author Sébastien BEAU <sebastien.beau@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import models, tools
+from odoo import api, models
 from odoo.tools import frozendict
 
 
 class IrActions(models.Model):
     _inherit = "ir.actions.actions"
 
-    @tools.ormcache("model_name", "self.env.lang")
+    @api.ormcache("model_name", "self.env.lang")
     def _get_bindings(self, model_name):
         res = super()._get_bindings(model_name)
         model = self.env[model_name]

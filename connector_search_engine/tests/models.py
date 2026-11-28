@@ -17,22 +17,22 @@ class FakeSeAdapter(SearchEngineAdapter):
 
     def index(self, datas):
         self._mocked_calls.append(
-            dict(index=self.index_record, method="index", args=datas)
+            {"index": self.index_record, "method": "index", "args": datas}
         )
 
     def delete(self, binding_ids):
         self._mocked_calls.append(
-            dict(index=self.index_record, method="delete", args=binding_ids)
+            {"index": self.index_record, "method": "delete", "args": binding_ids}
         )
 
     def clear(self):
         self._mocked_calls.append(
-            dict(index=self.index_record, method="clear", args=None)
+            {"index": self.index_record, "method": "clear", "args": None}
         )
 
     def each(self, fetch_fields=None):
         self._mocked_calls.append(
-            dict(index=self.index_record, method="each", args=None)
+            {"index": self.index_record, "method": "each", "args": None}
         )
         return self._response.get("each", {})
 
@@ -91,9 +91,9 @@ class SeIndex(models.Model):
 
 class ResPartner(models.Model):
     _name = "res.partner"
-    _inherit = ["res.partner", "se.indexable.record"]
+    _inherit = ("res.partner", "se.indexable.record")
 
 
 class ResUsers(models.Model):
     _name = "res.users"
-    _inherit = ["res.users", "se.indexable.record"]
+    _inherit = ("res.users", "se.indexable.record")
