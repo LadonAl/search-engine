@@ -23,6 +23,9 @@ except ImportError:
 
 
 class TypesenseAdapter(SearchEngineAdapter):
+    # the adapter is not a model and has no ``self.env``: use the lazy translation
+    # pylint: disable=prefer-env-translation
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.__ts_client = None

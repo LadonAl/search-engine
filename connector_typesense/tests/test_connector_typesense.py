@@ -8,6 +8,7 @@ from odoo.exceptions import UserError
 from odoo.addons.connector_search_engine.tests.common import (
     CommonTestAdapter,
     TestBindingIndexBase,
+    load_xml,
 )
 
 # NOTE: if you need to refresh tests, you can fire up an Typesense instance
@@ -16,8 +17,22 @@ from odoo.addons.connector_search_engine.tests.common import (
 # in /etc/hosts to make "typesense" name point to 127.0.0.1
 
 
-class TestConnectorTypesense(CommonTestAdapter, TestBindingIndexBase):
+class LoadDemoBackend:
+    """Demo data is not installed in tests: load the backend the tests use.
+
+    It must sit between ``CommonTestAdapter`` and ``TestBindingIndexBase`` so
+    that the record exists when ``CommonTestAdapter`` looks it up.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        load_xml(cls.env, "connector_typesense", "demo/backend_demo.xml")
+
+
+class TestConnectorTypesense(CommonTestAdapter, LoadDemoBackend, TestBindingIndexBase):
     _backend_xml_id = "connector_typesense.backend_1"
+    allow_inherited_tests_method = True
 
     def setUp(self):
         with warnings.catch_warnings():
