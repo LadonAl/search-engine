@@ -116,7 +116,8 @@ class SeBinding(models.Model):
     def record(self) -> models.Model:
         if len(set(self.mapped("res_model"))) > 1:
             raise ValueError("All record must have the same model")
-        return self.env[self[0].res_model].browse(self.mapped("res_id")).exists()
+        res_ids = self.filtered("res_id").mapped("res_id")
+        return self.env[self[0].res_model].browse(res_ids).exists()
 
     @api.depends("res_model", "res_id")
     def _compute_record_id(self):

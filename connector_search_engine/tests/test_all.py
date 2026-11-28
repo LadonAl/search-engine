@@ -95,6 +95,13 @@ class TestBindingIndex(TestBindingIndexBaseFake):
         self.partner.unlink()
         self.assertEqual(self.partner_binding.state, "to_delete")
 
+    def test_record_of_unlinked_record(self):
+        self.assertEqual(self.partner_binding.record, self.partner)
+        self.partner.unlink()
+        # the binding has no res_id anymore
+        self.assertFalse(self.partner_binding.res_id)
+        self.assertFalse(self.partner_binding.record)
+
     def test_archive_record(self):
         self.partner.active = False
         self.assertEqual(self.partner_binding.state, "to_delete")
