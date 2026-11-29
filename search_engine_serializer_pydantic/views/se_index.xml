@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2023 ACSONE SA/NV
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="se_index_form_view" model="ir.ui.view">
+        <field name="name">se.index.form</field>
+        <field name="model">se.index</field>
+        <field name="inherit_id" ref="connector_search_engine.se_index_form_view" />
+        <field name="arch" type="xml">
+            <group name="config" position="after">
+                <group
+                    name="se_index_pydantic"
+                    string="Pydantic"
+                    invisible="not is_pydantic_serializer"
+                >
+                    <field name="record_json_schema_str" widget="ace" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
