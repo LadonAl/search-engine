@@ -18,7 +18,13 @@ search-engine
 
 [//]: # (addons)
 
-This part will be replaced when running the oca-gen-addons-table script from OCA/maintainer-tools.
+Available addons
+----------------
+addon | version | maintainers | summary
+--- | --- | --- | ---
+[connector_search_engine](connector_search_engine/) | 20.0.1.0.0 |  | Connector Search Engine
+[connector_typesense](connector_typesense/) | 20.0.1.0.0 |  | Connector For Typesense Search Engine
+[search_engine_serializer_pydantic](search_engine_serializer_pydantic/) | 20.0.1.0.0 | <a href='https://github.com/lmignon'><img src='https://github.com/lmignon.png' width='32' height='32' style='border-radius:50%;' alt='lmignon'/></a> | Defines base class for pydantic baser serializer
 
 [//]: # (end addons)
 
