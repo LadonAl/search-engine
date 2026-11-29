@@ -1,0 +1,1 @@
+odoo-addon-connector_search_engine @ git+https://github.com/LadonAl/search-engine.git@19.0-mig-connector_search_engine#subdirectory=connector_search_engine
