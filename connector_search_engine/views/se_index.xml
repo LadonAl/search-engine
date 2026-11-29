@@ -147,6 +147,7 @@
                 group_delete="false"
                 group_create="false"
                 records_draggable="false"
+                highlight_color="color"
             >
                 <field name="name" />
                 <field name="model_id" />
@@ -154,9 +155,7 @@
                 <field name="color" />
                 <templates>
                     <t t-name="card">
-                        <div
-                            t-attf-class="{{!selection_mode ? 'oe_kanban_color_' + kanban_getcolor(record.color.raw_value) : ''}} oe_kanban_card oe_kanban_global_click"
-                        >
+                        <div>
                             <div class="oe_kanban_content">
                                 <div class="o_kanban_record_top">
                                     <div class="o_kanban_record_headings">
@@ -190,7 +189,7 @@
                                             <a
                                                 class="dropdown-item"
                                                 t-if="widget.editable"
-                                                type="edit"
+                                                type="open"
                                                 icon="fa-pencil-square-o"
                                             >Configuration
                                             </a>
