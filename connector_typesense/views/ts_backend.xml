@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="se_backend_form_view" model="ir.ui.view">
+        <field name="model">se.backend</field>
+        <field name="inherit_id" ref="connector_search_engine.se_backend_form_view" />
+        <field name="arch" type="xml">
+            <group name="se-main" position="after">
+                <group name="typesense" invisible="backend_type != 'typesense'">
+                    <field
+                        name="ts_server_host"
+                        string="Host"
+                        placeholder="localhost"
+                        required="backend_type == 'typesense'"
+                    />
+                    <field
+                        name="ts_server_port"
+                        string="Port"
+                        placeholder="8108"
+                        required="backend_type == 'typesense'"
+                    />
+                    <field
+                        name="ts_server_protocol"
+                        string="Protocol"
+                        placeholder="http"
+                        required="backend_type == 'typesense'"
+                    />
+                    <field
+                        name="ts_api_key"
+                        string="Typesense API Key"
+                        placeholder="xyz"
+                        required="backend_type == 'typesense'"
+                    />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
