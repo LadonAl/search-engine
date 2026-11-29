@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+se_index_config_manage,se.index.config manage,se.index.config,connector_search_engine.group_connector_search_engine_manager,crud,
+access_manager_se_backend,Search Engine Backend connector manager,se.backend,connector_search_engine.group_connector_search_engine_manager,crud,
+access_user_se_backend,Search Engine Backend connector user,se.backend,connector_search_engine.group_connector_search_engine_user,r,
+access_manager_se_index,Search Engine Index connector manager,se.index,connector_search_engine.group_connector_search_engine_manager,crud,
+access_user_se_index,Search Engine Index connector user,se.index,connector_search_engine.group_connector_search_engine_user,r,
+access_manager_se_binding,Search Engine Binding connector manager,se.binding,connector_search_engine.group_connector_search_engine_manager,crud,
+access_user_se_binding,Search Engine Binding connector user,se.binding,connector_search_engine.group_connector_search_engine_user,r,
+access_manager_se_binding_state_updater,Search Engine Binding State Updater,se.binding.state.updater,connector_search_engine.group_connector_search_engine_manager,crud,

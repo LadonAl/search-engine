@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+    <record id="channel_search_engine" model="queue.job.channel">
+        <field name="name">search_engine</field>
+        <field name="parent_id" ref="queue_job.channel_root" />
+    </record>
+    <record id="channel_search_engine_recompute" model="queue.job.channel">
+        <field name="name">recompute</field>
+        <field name="parent_id" ref="channel_search_engine" />
+    </record>
+    <record id="channel_search_engine_synchronize" model="queue.job.channel">
+        <field name="name">synchronize</field>
+        <field name="parent_id" ref="channel_search_engine" />
+    </record>
+</odoo>
